@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#1e2536"/>
+  <rect x="40" y="40" width="432" height="432" rx="80" fill="url(#g)"/>
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2744"/>
+      <stop offset="100%" style="stop-color:#1e2d50"/>
+    </linearGradient>
+  </defs>
+  <!-- Coin symbol -->
+  <circle cx="256" cy="220" r="110" fill="none" stroke="#4ade80" stroke-width="20"/>
+  <text x="256" y="260" font-family="Arial" font-size="120" font-weight="bold" fill="#4ade80" text-anchor="middle">$</text>
+  <!-- Bottom text -->
+  <rect x="120" y="370" width="272" height="14" rx="7" fill="#4ade80" opacity="0.7"/>
+  <rect x="160" y="400" width="192" height="10" rx="5" fill="#38bdf8" opacity="0.5"/>
+</svg>

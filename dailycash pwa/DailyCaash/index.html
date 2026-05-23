@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- PWA Meta -->
+  <meta name="theme-color" content="#1a1f3a">
+  <meta name="description" content="Aplikasi manajemen keuangan pribadi berbasis mobile. Catat pemasukan & pengeluaran kapan saja, online maupun offline.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DailyCash">
+  <meta name="application-name" content="DailyCash">
+  <meta name="msapplication-TileColor" content="#1a1f3a">
+  <meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+
+  <!-- Open Graph (preview saat link dibagikan) -->
+  <meta property="og:title" content="DailyCash — Manajemen Keuangan Pribadi">
+  <meta property="og:description" content="Catat pemasukan & pengeluaran, analisis keuangan, bisa dipakai offline di HP Android.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="icons/icon-512x512.png">
+
+  <title>DailyCash 💰</title>
+
+  <!-- Manifest PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ══ LOGIN SCREEN ══ -->
+  <div id="loginScreen" class="screen active">
+    <div class="login-box">
+      <div class="logo">
+        <div class="logo-icon">💰</div>
+        <div class="logo-text">Daily<span>Cash</span></div>
+      </div>
+      <div class="login-sub">Kelola keuangan pribadi dengan cerdas</div>
+
+      <div class="field-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Masukkan password">
+      </div>
+      <div id="loginError" class="login-error"></div>
+      <button class="btn-primary" onclick="Auth.login()">Masuk →</button>
+      <div class="login-hint">Demo: username <strong>admin</strong> / password <strong>admin123</strong></div>
+    </div>
+  </div>
+
+  <!-- ══ APP SCREEN ══ -->
+  <div id="appScreen" class="screen">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-avatar" id="userAvatar" onclick="Nav.go('profil')">A</div>
+    </div>
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div id="pageDashboard" class="page active">
+      <div class="page-pad">
+        <div class="greeting">
+          <div class="greeting-sub">Selamat datang,</div>
+          <div class="greeting-name" id="greetName">Pengguna <span>👋</span></div>
+        </div>
+        <div class="balance-card">
+          <div class="balance-label">Total Saldo</div>
+          <div class="balance-amount" id="totalSaldo">Rp 0</div>
+          <div class="balance-row">
+            <div class="balance-chip">
+              <div class="chip-label">📈 Pemasukan</div>
+              <div class="chip-val in" id="totalIn">Rp 0</div>
+            </div>
+            <div class="balance-chip">
+              <div class="chip-label">📉 Pengeluaran</div>
+              <div class="chip-val out" id="totalOut">Rp 0</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">📊 Ringkasan 7 Hari Terakhir</div>
+          <div class="bar-chart" id="miniChart"></div>
+        </div>
+        <div class="section-header">
+          <div class="section-title">Transaksi Terbaru</div>
+          <div class="section-link" onclick="Nav.go('transaksi')">Lihat semua</div>
+        </div>
+        <div class="tx-list" id="recentList">
+          <div class="empty-state">
+            <div class="empty-icon">🧾</div>
+            <div class="empty-title">Belum ada transaksi</div>
+            <div class="empty-sub">Tap tombol + untuk menambah</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRANSAKSI PAGE ── -->
+    <div id="pageTranaksi" class="page">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="TxList.filter('all', this)">Semua</button>
+        <button class="filter-tab" onclick="TxList.filter('income', this)">Pemasukan</button>
+        <button class="filter-tab" onclick="TxList.filter('expense', this)">Pengeluaran</button>
+      </div>
+      <div class="tx-list-wrap" id="fullTxList"></div>
+    </div>
+
+    <!-- ── LAPORAN PAGE ── -->
+    <div id="pageLaporan" class="page">
+      <div class="page-pad">
+        <div class="report-summary">
+          <div class="summary-card" style="grid-column:span 2">
+            <div class="s-label">💰 Saldo Bersih Bulan Ini</div>
+            <div class="s-val net" id="netMonth">Rp 0</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-label">📈 Pemasukan</div>
+            <div class="s-val in" id="inMonth">Rp 0</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-label">📉 Pengeluaran</div>
+            <div class="s-val out" id="outMonth">Rp 0</div>
+          </div>
+        </div>
+        <div class="section-header" style="margin-top:0">
+          <div class="section-title">Pengeluaran per Kategori</div>
+        </div>
+        <div class="chart-card">
+          <div id="catChart">
+            <div class="empty-state" style="padding:24px">
+              <div class="empty-icon">📊</div>
+              <div class="empty-title">Belum ada data</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-header">
+          <div class="section-title">Riwayat Bulan Ini</div>
+        </div>
+        <div class="tx-list" id="monthTxList"></div>
+      </div>
+    </div>
+
+    <!-- ── PROFIL PAGE ── -->
+    <div id="pageProfil" class="page">
+      <div class="page-pad">
+        <div style="padding: 20px 0;">
+          <div class="profile-avatar-big" id="bigAvatar">A</div>
+          <div class="profile-name" id="profileName">Admin</div>
+          <div class="profile-nim" id="profileNim">DailyCash User</div>
+        </div>
+        <div class="profile-menu">
+          <div class="profile-item" onclick="Profile.editName()">
+            <span class="profile-item-icon">👤</span>
+            <span class="profile-item-text">Edit Profil</span>
+            <span class="profile-item-arrow">›</span>
+          </div>
+          <div class="profile-item" onclick="DB.exportCSV()">
+            <span class="profile-item-icon">📤</span>
+            <span class="profile-item-text">Export Data (CSV)</span>
+            <span class="badge-new">Baru</span>
+          </div>
+          <div class="profile-item" onclick="Profile.clearAll()">
+            <span class="profile-item-icon">🗑️</span>
+            <span class="profile-item-text">Hapus Semua Data</span>
+            <span class="profile-item-arrow">›</span>
+          </div>
+          <div class="profile-item" onclick="Profile.about()">
+            <span class="profile-item-icon">ℹ️</span>
+            <span class="profile-item-text">Tentang Aplikasi</span>
+            <span class="profile-item-arrow">›</span>
+          </div>
+          <div class="profile-item" onclick="Auth.logout()">
+            <span class="profile-item-icon">🚪</span>
+            <span class="profile-item-text" style="color:var(--danger)">Keluar</span>
+            <span class="profile-item-arrow">›</span>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:28px; color:var(--muted); font-size:11px; line-height:1.8;">
+          DailyCash v1.0 · Intan Mila Hakim (2024592010117)<br>
+          Program Studi Teknologi Informasi Semester 6<br>
+          Institut Teknologi dan Kesehatan Aspirasi · 2025/2026
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" id="nav-dashboard" onclick="Nav.go('dashboard')">
+        <span class="nav-icon">🏠</span><span>Home</span>
+      </div>
+      <div class="nav-item" id="nav-transaksi" onclick="Nav.go('transaksi')">
+        <span class="nav-icon">📋</span><span>Transaksi</span>
+      </div>
+      <div class="nav-fab">
+        <button class="fab-btn" onclick="Modal.open()">＋</button>
+      </div>
+      <div class="nav-item" id="nav-laporan" onclick="Nav.go('laporan')">
+        <span class="nav-icon">📊</span><span>Laporan</span>
+      </div>
+      <div class="nav-item" id="nav-profil" onclick="Nav.go('profil')">
+        <span class="nav-icon">👤</span><span>Profil</span>
+      </div>
+    </nav>
+
+  </div><!-- /appScreen -->
+
+  <!-- ══ ADD/EDIT TRANSACTION MODAL ══ -->
+  <div class="modal-overlay" id="addModal" onclick="Modal.closeOverlay(event)">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="modalTitle">Tambah Transaksi</div>
+      <div class="type-toggle">
+        <button class="type-btn active-in" id="btnIncome" onclick="Modal.setType('income')">📈 Pemasukan</button>
+        <button class="type-btn" id="btnExpense" onclick="Modal.setType('expense')">📉 Pengeluaran</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Jumlah (Rp)</label>
+        <div class="amount-input-wrap">
+          <span class="amount-prefix">Rp</span>
+          <input type="number" class="form-input" id="txAmount" placeholder="0" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Keterangan</label>
+        <input type="text" class="form-input" id="txDesc" placeholder="Contoh: Gaji, Makan siang...">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" id="txCat">
+          <option value="Makanan">🍔 Makanan &amp; Minuman</option>
+          <option value="Transport">🚗 Transportasi</option>
+          <option value="Belanja">🛍️ Belanja</option>
+          <option value="Pendidikan">📚 Pendidikan</option>
+          <option value="Hiburan">🎮 Hiburan</option>
+          <option value="Kesehatan">💊 Kesehatan</option>
+          <option value="Tagihan">💡 Tagihan &amp; Utilitas</option>
+          <option value="Gaji">💼 Gaji / Pendapatan</option>
+          <option value="Beasiswa">🎓 Beasiswa</option>
+          <option value="Lainnya">📦 Lainnya</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Tanggal</label>
+        <input type="date" class="form-input" id="txDate">
+      </div>
+      <button class="btn-save" id="saveBtn" onclick="Modal.save()">Simpan Transaksi</button>
+    </div>
+  </div>
+
+  <!-- ══ ALERT DIALOG ══ -->
+  <div class="alert-overlay" id="alertOverlay">
+    <div class="alert-box">
+      <div class="alert-icon" id="alertIcon">⚠️</div>
+      <div class="alert-title" id="alertTitle">Konfirmasi</div>
+      <div class="alert-msg" id="alertMsg">Apakah kamu yakin?</div>
+      <div class="alert-btns">
+        <button class="alert-btn alert-cancel" onclick="UI.closeAlert()">Batal</button>
+        <button class="alert-btn alert-confirm" id="alertConfirmBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/txlist.js"></script>
+  <script src="js/laporan.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- ══ PWA Install Banner ══ -->
+  <div id="installBanner" style="display:none; position:fixed; bottom:80px; left:16px; right:16px; z-index:500;
+    background:#1e2536; border:1px solid #4ade80; border-radius:16px; padding:14px 16px;
+    display:none; align-items:center; gap:12px; box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+    <span style="font-size:28px;">📲</span>
+    <div style="flex:1;">
+      <div style="font-size:13px; font-weight:700; color:#e2e8f0;">Install DailyCash</div>
+      <div style="font-size:11px; color:#64748b; margin-top:2px;">Tambah ke layar utama HP kamu</div>
+    </div>
+    <button id="installBtn" style="background:linear-gradient(135deg,#4ade80,#22c55e); border:none; border-radius:10px;
+      padding:8px 14px; color:#0d1117; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit;">
+      Install
+    </button>
+    <button onclick="document.getElementById('installBanner').style.display='none'"
+      style="background:none; border:none; color:#64748b; font-size:18px; cursor:pointer; padding:4px;">✕</button>
+  </div>
+
+  <script>
+  // ══ Service Worker Registration ══
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('[DailyCash] SW registered:', reg.scope))
+        .catch(err => console.warn('[DailyCash] SW failed:', err));
+    });
+  }
+
+  // ══ PWA Install Prompt ══
+  let _deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    _deferredPrompt = e;
+    // Tampilkan banner install setelah user sudah login (1 menit)
+    setTimeout(() => {
+      const banner = document.getElementById('installBanner');
+      if (banner && document.getElementById('appScreen').classList.contains('active')) {
+        banner.style.display = 'flex';
+      }
+    }, 60000);
+  });
+
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!_deferredPrompt) return;
+    _deferredPrompt.prompt();
+    const { outcome } = await _deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      document.getElementById('installBanner').style.display = 'none';
+    }
+    _deferredPrompt = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('installBanner').style.display = 'none';
+    _deferredPrompt = null;
+  });
+  </script>
+
+</body>
+</html>
